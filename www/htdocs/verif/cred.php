@@ -30,7 +30,10 @@
 <P>
 <CENTER>
 <P><FONT SIZE=+3 COLOR=GREEN>The badge does exist and is valid</FONT></P>
+
+<?php if ( ! empty ($result["BadgeVerif_AccessLetter"])) { ?>
 <P><FONT SIZE=+2><A HREF="<?= $result["BadgeVerif_AccessLetter"] ?>">Download Board of Election Authorization Letter</A></FONT></P>
+<?php } ?>
 
 <P>
 <IMG SRC="/<?= $_GET["k"]?>/verif/piccred" style="border: 2px dashed red;" WIDTH=400>
