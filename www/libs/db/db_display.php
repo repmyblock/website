@@ -18,7 +18,7 @@ class display extends queries {
 	
 	function findbadgeinfo($Code) {
 		return $this->_return_simple(
-			"SELECT BadgeVerif_ID, BadgeVerif_Reason, BadgeVerif_Active, BadgeVerif_ActiveFrom, BadgeVerif_ActiveTo " . 
+			"SELECT BadgeVerif_ID, BadgeVerif_Reason, BadgeVerif_Active, BadgeVerif_ActiveFrom, BadgeVerif_ActiveTo, BadgeVerif_AccessLetter " . 
 			"FROM BadgeVerif WHERE BadgeVerif_Code = :Code", 
 			array("Code" => $Code)
 		);
