@@ -90,6 +90,8 @@
                            $CandidateToDisplay["CandidateProfile_PicFileName"] : "0000/NoPicture.jpg");
       $CandidateName = ucwords(strtolower($CandidateToDisplay["CandidateProfile_Alias"]));
       $CandidatePublicID = $CandidateToDisplay["PublicProfile_ID"];
+
+      
 ?>  
            <DIV class="f80bold"><?= $CandidateName ?></DIV>  
 
@@ -224,7 +226,71 @@
 							<A HREF="/<?= "b:" . base64_encode(http_build_query($newparams)) ?>/voter/guide"><IMG SRC="/shared/<?= $var["LogoPath"] ?>"></A>							
 						<?php
 					}
+				
+				
+				
+				$firsttime = true;
+				$PrevDateDesc = null;
+				$PrevElectionID = null;
+				
+				
+				if (!empty($result)) {
+					echo "<h2 CLASS=\"f80\">Candidates on this slate</h2>\n";				
+					echo "<DIV STYLE=\"padding-left:10px;\">\n";
+
+				  foreach ($result as $var) {
+
+				    if (
+				      ! empty($var["PublicSlate_ID"]) &&
+				      $var["PublicSlate_Publish"] == 'yes' &&
+				      $var["TeamNGOEnd_ID"] == $CandidateToDisplay["TeamNGOEnd_ID"] &&
+				      $var["SLATEELECTID"] == $CandidateToDisplay["CandidateElection_ID"]
+				    ) {
+				
+				      $DateDesc = PrintShortDate($var["Elections_Date"]) . " - " . $var["Elections_Text"];				
+				      $PicturePath = "/shared/pics/" . (!empty($var["CandidateProfile_PicFileName"]) ?
+				                           $var["CandidateProfile_PicFileName"] : "0000/NoPicture.jpg");
+				
+				      $FullAlias = preg_replace('/[^a-zA-Z0-9]+/', '', $var["CandidateProfile_Alias"]);
+				      $DetailURL = "/" . numbertoalpha($var["CANDPROFID"]) . "_" . strtolower($FullAlias); # . "/voter/detail";
+				
+				      /* Detect new batch */
+				      $NewBatch =
+				        ($PrevDateDesc !== $DateDesc) ||
+				        ($PrevElectionID !== $var["CandidateElection_ID"]);
+				
+				      /* Close previous batch */
+				      if ($NewBatch && !$firsttime) {
+				        echo "</div>"; // .election-batch
+				      }
+				
+				      /* Open new batch + print headers */
+				      ?>
+				
+				      <!-- Candidate card -->
+				      <div class="candidate-card frame">
+				        <span class="ribbon <?= strtolower($var["Candidate_Party"]) ?>">
+				          <?= $var["Candidate_Party"] ?>
+				        </span>
+				        <a href="<?= $DetailURL ?>">
+				          <img src="<?= $PicturePath ?>" class="imgothercandidate">
+				        </a>
+				        <div class="candidate-name">
+				          <?= ucwords(strtolower($var["CandidateProfile_Alias"])) ?>
+				        </div>
+				      </div>
+				
+				      <?php
+				      $PrevDateDesc = $DateDesc;
+				      $PrevElectionID = $var["CandidateElection_ID"];
+				      $firsttime = false;
+				    }
+				  }
+				  echo "</DIV>";
 				}
+				
+			}
+				
 			} /* else {
 				if ( empty ($CandidateToDisplay["SystemUser_ID"])) {
 					echo "<h2 CLASS=\"f80\">Tendencies political endorsement</h2>\n";
@@ -257,13 +323,17 @@ $PrevElectionID = null;
 
 if (!empty($result)) {
 	echo "<h2 CLASS=\"f80\">This candidate is running against</h2>\n";
+	echo "<DIV STYLE=\"padding-left:10px;\">\n";
+
   foreach ($result as $var) {
 
     if (
       ! empty($var["PublicProfile_ID"]) &&
       $var["CandidateProfile_NotOnBallot"] != 'yes' &&
       $var["CandidateProfile_PublishProfile"] != 'no' &&
-      $var["PublicProfile_ID"] != $CandidatePublicID
+      $var["PublicProfile_ID"] != $CandidatePublicID &&
+      $var["TeamNGOEnd_ID"] != $CandidateToDisplay["TeamNGOEnd_ID"] &&
+		  $var["SLATEELECTID"] != $CandidateToDisplay["CandidateElection_ID"]
     ) {
 
       $DateDesc = PrintShortDate($var["Elections_Date"]) . " - " . $var["Elections_Text"];
@@ -306,6 +376,7 @@ if (!empty($result)) {
       $firsttime = false;
     }
   }
+  echo "</DIV>";
 }
 ?>
 
@@ -353,7 +424,6 @@ if (!empty($result)) {
 		
     <h2><A HREF="/<?= "somethingsomethign" ?>/voter/guide">Other races in the district</A></H2>
 
- </DIV>
   <?php include $_SERVER["DOCUMENT_ROOT"] . "/common/footer.php"; ?>
   </BODY>
 </HTML>

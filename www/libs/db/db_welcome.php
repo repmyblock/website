@@ -100,7 +100,8 @@ class welcome extends queries {
 																	$Offset = 0, $Limit = 600, $SQLTables = null, $CandidateName = null) {
 		$sql = "SELECT " . sqltablestoshow($SQLTables) . ", PublicProfile.PublicProfile_ID AS CANDPROFID, " .
 						"Candidate.CandidateElection_DBTable AS CANDDTABLE, " . 
-						"Candidate.CandidateElection_DBTableValue AS CANDVALUE " .
+						"Candidate.CandidateElection_DBTableValue AS CANDVALUE, " .
+						"PublicSlate.CandidateElection_ID AS SLATEELECTID " .
 						"FROM Elections " .
 						"LEFT JOIN CandidateElection ON (Elections.Elections_ID = CandidateElection.Elections_ID) " .
 						"LEFT JOIN Candidate ON (CandidateElection.CandidateElection_ID = Candidate.CandidateElection_ID) " . 
@@ -108,6 +109,7 @@ class welcome extends queries {
 						"LEFT JOIN PublicProfile ON (PublicProfile.Candidate_ID = Candidate.Candidate_ID) " . 
 						"LEFT JOIN CandidateProfile ON (PublicProfile.CandidateProfile_ID = CandidateProfile.CandidateProfile_ID) " .
 						"LEFT JOIN Team ON (Candidate.Team_ID = Team.Team_ID) " .  
+						"LEFT JOIN PublicSlate ON (PublicProfile.PublicProfile_ID = PublicSlate.PublicProfile_ID) " . 
 					 "WHERE PublicProfile_PublishProfile = \"yes\" AND CandidateElection_Text IS NOT NULL ";
 		$sql_vars = array();
 		
@@ -141,7 +143,7 @@ class welcome extends queries {
 		
 		// if (! empty ($Offset)) $Offset = 0;
 		$sql .= " ORDER BY Elections_Date, CandidateElection_Party, CandidateElection_DisplayOrder, " . 
-										"CandidateElection.CandidateElection_DBTable, " . 
+										"PublicState_Order, CandidateElection.CandidateElection_DBTable, " . 
 										"LPAD(CandidateElection.CandidateElection_DBTableValue, 6,0) LIMIT $Limit OFFSET $Offset";
 		return $this->_return_multiple($sql, $sql_vars);
 	}
