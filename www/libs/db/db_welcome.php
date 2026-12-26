@@ -142,7 +142,7 @@ class welcome extends queries {
 			$sql_vars["TeamID"] = $ActiveTeam;
 		}
 		
-		if ( $NotOnlyPicture == false) {
+		if ( $NotOnlyPicture === false) {
 			$sql .= " AND CandidateProfile.CandidateProfile_PicFileName IS NOT NULL";
 		}
 		
