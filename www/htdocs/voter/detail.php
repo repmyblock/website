@@ -213,11 +213,11 @@
 
 	
 <?php
-			if (! empty ($endorsement["major"])) {
+			if (! empty ($endorsement["minor"])) {
 				
-				echo "<h2 CLASS=\"f80\">Tendencies political endorsement</h2>\n";
+				echo "<h2 CLASS=\"f80\">Part of the following slate</h2>\n";
 				
-				foreach ($endorsement["major"] as $index => $var) {
+				foreach ($endorsement["minor"] as $index => $var) {
 					if ( ! empty ($var)) {
 						$newparams = array_merge($passparams, ["t" => numbertoalpha($index)]);
 						?>
@@ -225,12 +225,12 @@
 						<?php
 					}
 				}
-			} else {
+			} /* else {
 				if ( empty ($CandidateToDisplay["SystemUser_ID"])) {
 					echo "<h2 CLASS=\"f80\">Tendencies political endorsement</h2>\n";
 					echo "<UL><FONT SIZE=+2>None</FONT></UL>";
 				}
-			}
+			} */
 ?>
 
 <?php
