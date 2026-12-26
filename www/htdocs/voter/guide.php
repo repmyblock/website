@@ -75,7 +75,8 @@
 		if (preg_match('/s:([A-Za-z]{2})/i', $code, $m)) { $passparams['state'] = strtoupper($m[1]); }
 		if (preg_match('/d(\d{8})/i', $code, $m)) { $passparams['district'] = $m[1]; }
 		if (preg_match('/z(\d{5})/i', $code, $m)) { $passparams['zipcode'] = $m[1];	}	
-		
+		if (preg_match('/a:([tf])/i', $code, $m)) { $passparams["all"] = (strtolower($m[1]) === 't'); }
+			
 		WriteStderr($passparams, "Passed Params");
 		
 		/*
@@ -291,8 +292,26 @@
        ALT="<?= htmlspecialchars($CountryName) ?>"><IMG SRC="/images/flags/<?= htmlspecialchars($CountryFlag) ?>.png" class="flag <?= $ActiveState != $CountryFlag ? $activeccs : NULL ?>"></A>
 		<?php } ?>
 	 </div>
+	 
 	
-<DIV style="padding-bottom: 15px;">
+<DIV style="padding-bottom: 15px;padding-top: 10px;font-size: 1.5rem;">
+	
+	 <?php 
+	$passparams["all"] = $passparams["all"] ?? true;
+	
+	switch($passparams["all"]) {
+		case true:
+			$theref = "/a:f";
+			$thetext = "Show only candidates with pictures";
+			break;
+		case false:
+			$theref = "/a:t";
+			$thetext = "Show all candidates";
+			break;
+	}
+?>
+  	<B><A HREF="<?= $theref ?>"><?= $thetext ?></A></B>.<BR>			
+	
           
         </DIV>
  		<?php /*
@@ -302,7 +321,7 @@
 				<INPUT CLASS="f60bold" TYPE="Submit" NAME="signin" VALUE="Search Address">
   			<datalist id="places"></datalist>
 			</DIV>
-				*/ ?>
+				*/?>
 				
 			<DIV class="field" style="display:flex; align-items:stretch;">
         <input type="text" id="candidateSearch" list="candidates" autocorrect="off" class="input" name="candidatename" placeholder=" " style="max-width: 500px;">
@@ -310,54 +329,82 @@
   			<input style="margin-left: 10px;" class="f80" type="submit" id="searchCandidateBtn" value="Search Candidate">
   		</DIV>
   			<div>
+ 
+
     <a href="/<?= $middleuri ?>/user/contact">
-        If you don't see a candidate or race listed, please contact us.
-    </a>
+        If you don't see a candidate or race listed, please contact us</a>.
 </div>
 	
 <BR>
 
-<?php 
-	$firsttime = true;
+<?php
+$firsttime = true;
 $PrevDateDesc = null;
 $PrevElectionID = null;
+
 
 if (!empty($result)) {
   foreach ($result as $var) {
 
-    if (
-      ! empty($var["CandidateProfile_ID"]) && $var["CandidateProfile_NotOnBallot"] != 'yes' && 
-      $var["CandidateProfile_PublishProfile"] != 'no'
-    ) {
+    if (!empty($var["CandidateProfile_ID"]) &&
+        $var["CandidateProfile_NotOnBallot"] != 'yes' &&
+        $var["CandidateProfile_PublishProfile"] != 'no') {
 
-      $DateDesc = PrintShortDate($var["Elections_Date"]) . " - " . $var["Elections_Text"];
-      $PicturePath = "/shared/pics/" . (!empty($var["CandidateProfile_PicFileName"]) ?
-									         $var["CandidateProfile_PicFileName"] : "0000/NoPicture.jpg");
-      $FullAlias = preg_replace('/[^a-zA-Z0-9]+/', '', $var["CandidateProfile_Alias"]);
-      $DetailURL = "/" . numbertoalpha($var["CANDPROFID"]) . "_" . strtolower($FullAlias); #. "/voter/detail";
-     
-      /* 🔑 Detect new batch */
+      /*
+       * If all is false, skip candidates without a picture.
+       * If all is true, display all candidates.
+       */
+      if (!$passparams["all"] &&
+          empty($var["CandidateProfile_PicFileName"])) {
+        continue;
+      }
+
+      $DateDesc = PrintShortDate($var["Elections_Date"]) .
+                  " - " . $var["Elections_Text"];
+
+      $PicturePath = "/shared/pics/" .
+        (!empty($var["CandidateProfile_PicFileName"]) ?
+          $var["CandidateProfile_PicFileName"] :
+          "0000/NoPicture.jpg");
+
+      $FullAlias = preg_replace(
+        '/[^a-zA-Z0-9]+/',
+        '',
+        $var["CandidateProfile_Alias"]
+      );
+
+      $DetailURL = "/" . numbertoalpha($var["CANDPROFID"]) .
+                   "_" . strtolower($FullAlias);
+
+      /* Detect new batch */
       $NewBatch =
         ($PrevDateDesc !== $DateDesc) ||
         ($PrevElectionID !== $var["CandidateElection_ID"]);
 
-      /* 🔒 Close previous batch */
+      /* Close previous batch */
       if ($NewBatch && !$firsttime) {
         echo "</div>"; // .election-batch
       }
 
-      /* 🔒 Open new batch + print headers */
+      /* Open new batch and print headers */
       if ($NewBatch) {
-      	#WriteStderr($var, "Var for Date");
-      	$URLElection = "/" . numbertoalpha($var["CandidateElection_ID"]) . "-" . 
-      			PrintURLDate($var["Elections_Date"]) . "-" . $var["CANDDTABLE"] . "-" . $var["CANDVALUE"];
+
+        $URLElection = "/" .
+          numbertoalpha($var["CandidateElection_ID"]) . "-" .
+          PrintURLDate($var["Elections_Date"]) . "-" .
+          $var["CANDDTABLE"] . "-" .
+          $var["CANDVALUE"];
+
         ?>
         <div class="election-batch">
           <div class="election-header f60bold">
             <?= $DateDesc ?>
           </div>
+
           <div class="district-header f60">
-            <A HREF="<?= $URLElection ?>"><?= $var["CandidateElection_Text"] ?></A>
+            <a href="<?= $URLElection ?>">
+              <?= $var["CandidateElection_Text"] ?>
+            </a>
           </div>
         <?php
       }
@@ -365,30 +412,37 @@ if (!empty($result)) {
 
       <!-- Candidate card -->
       <div class="candidate-card frame">
+
         <span class="ribbon <?= strtolower($var["Candidate_Party"]) ?>">
           <?= $var["Candidate_Party"] ?>
         </span>
+
         <a href="<?= $DetailURL ?>">
           <img src="<?= $PicturePath ?>" class="imgcandidate">
         </a>
+
         <div class="candidate-name">
           <?= ucwords(strtolower($var["CandidateProfile_Alias"])) ?>
         </div>
+
       </div>
 
       <?php
+
       $PrevDateDesc = $DateDesc;
       $PrevElectionID = $var["CandidateElection_ID"];
       $firsttime = false;
     }
   }
 
-  /* 🔒 Close last batch */
+  /* Close last batch */
   if (!$firsttime) {
     echo "</div>";
   }
+}
 
-} else {
+/* Display message if no candidates were displayed */
+if ($firsttime) {
   ?>
   <h2>The guide is empty at this time.</h2>
   <?php
