@@ -79,40 +79,6 @@
 			
 		WriteStderr($passparams, "Passed Params");
 		
-		/*
-		$ActiveTeam  = 
-		$ActiveState = 
-		$ActiveDate  = 
-		$ActiveZIP   = 
-		*/
-		/*	
-		if ($passparams['n'] > 0) {
-			$MyTCode = $passparams['n'];
-			if ($MyTCode == 7) { $MyTCode = "soc";$ActiveTeam = "SOC"; }			
-			echo "Active Team: $MyTCode<BR>";
-		}
-			
-		if (strlen($ActiveTeam) == 3) {
-			$MyTCode = strtolower($ActiveTeam);
-			switch ($MyTCode) {
-				case 'pir': $newid = "T0024"; break;
-				case 'ipa': $newid = "T0069"; break;	
-				case 'isa': $newid = "T0025"; break;
-				case 'com': $newid = "T0026"; break;
-				case 'pri': $newid = "T0027"; break;
-				case 'gre': $newid = "T0028"; break;
-				case 'soc': $newid = "T0029"; break;
-				case 'pra': $newid = "T0030"; break;
-				case 'lib': $newid = "T0031"; break;
-				case 'cdu': $newid = "T0033"; break;
-				case 'lbt': $newid = "T0035"; break;
-				case 'idu': $newid = "T0032"; break;
-				case 'con': $newid = "T0034"; break;
-			}
-		}
-		
-		*/
-		
 		foreach ($StatesDates[$StateName[$ActiveState]] as $key => $val) { $SortDates[] = preg_replace('/-/', '', $key); }
 		// sort($SortDates);
 		
@@ -139,7 +105,8 @@
 			$resultpositions = $r->ListElectionPositions($StateID["state"]);	
 			$result = $r->CandidatesForElection(ElectionDateFrom: (empty ($ActiveDate) ? "NOW" : $ActiveDate), 
 																					ElectionState: $StateID["statename"],
-																					ActiveTeam: $ActiveTeam);
+																					ActiveTeam: $ActiveTeam,
+																					NotOnlyPicture: $passparams["all"]);
 									
 			WriteStderr($result, "CandidateForElections DatabaseQuery");
 			
@@ -210,6 +177,7 @@
 				ElectionState: $passparams["state"],
 				ActiveTeam: $ActiveTeam, 
 				NotOnBallot: 'no',
+				NotOnlyPicture: $passparams["all"],
 				SQLTables: [
 					"Candidate_DispName", "CandidateProfile.CandidateProfile_ID", "PublicProfile_NotOnBallot", 
 					"PublicProfile_PublishProfile", "PublicProfile_Elected", "Elections_Date", "Elections_Text", 
@@ -238,6 +206,7 @@
 		$result = $r->CandidatesForElection(
 			CandidateElectionID: $CandidateElection_ID,
 			NotOnBallot: 'no',
+			NotOnlyPicture: $passparams["all"],
 			SQLTables: [
 				"Candidate_DispName", "CandidateProfile.CandidateProfile_ID", "PublicProfile_NotOnBallot", 
 				"PublicProfile_PublishProfile", "PublicProfile_Elected", "Elections_Date", "Elections_Text", 

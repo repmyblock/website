@@ -97,7 +97,8 @@ class welcome extends queries {
 	function CandidatesForElection($ElectionDateFrom = null, $ElectionDateTo = null, $ElectionState = null, 
 																	$ActiveTeam = null, $CandidateElectionID = null, 
 																	$NotOnBallot = null,
-																	$Offset = 0, $Limit = 600, $SQLTables = null, $CandidateName = null) {
+																	$Offset = 0, $Limit = 600, $SQLTables = null, $CandidateName = null,
+																	$NotOnlyPicture = null) {
 		$sql = "SELECT " . sqltablestoshow($SQLTables) . ", PublicProfile.PublicProfile_ID AS CANDPROFID, " .
 						"Candidate.CandidateElection_DBTable AS CANDDTABLE, " . 
 						"Candidate.CandidateElection_DBTableValue AS CANDVALUE, " .
@@ -139,6 +140,10 @@ class welcome extends queries {
 		if ( ! empty ($ActiveTeam)) {
 			$sql .= " AND Candidate.Team_ID = :TeamID";
 			$sql_vars["TeamID"] = $ActiveTeam;
+		}
+		
+		if ( $NotOnlyPicture == false) {
+			$sql .= " AND CandidateProfile.CandidateProfile_PicFileName IS NOT NULL";
 		}
 		
 		// if (! empty ($Offset)) $Offset = 0;
