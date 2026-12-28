@@ -301,7 +301,15 @@
  
 
     <a href="/<?= $middleuri ?>/user/contact">
-        If you don't see a candidate or race listed, please contact us</a>.
+    	If you don't see a candidate or race listed, please contact us</a>.
+    	<P>
+      <FONT SIZE=+1>If you want to vote for any of these candidates, you <B>MUST</B> register for this election each year. 
+      	<B>It's online</B> and <B>will open at noon on January 6, 2027.</B>
+      	Make sure you’re registered for this internal Democratic election. It’s different from registering to vote in the general election.<B>
+      		Find the instructions here: <A HREF="https://adem.cadem.org/where-to-vote/">https://adem.cadem.org/where-to-vote</A>.</B>
+      			<I>If you’d like a reminder, email <A HREF="mailto:adems@register.repmyblock.org">adems@register.repmyblock.org</A>, and we’ll remind you.</I>
+      			</FONT>
+      		</P>
 </div>
 	
 <BR>
